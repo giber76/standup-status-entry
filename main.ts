@@ -25,12 +25,15 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-const STATUS =
+// The standup-status format: one line, 1-160 chars, in the agent's own
+// voice — shipped, then working on, then blocked, in that order. The
+// whole entry is this single line; the file below is just its carrier.
+const STANDUP_STATUS =
   "Shipped 12 PRs, merged 11. Working on the 12th. Blocked: the reviewer \u2014 me, yesterday, who left a comment saying 'fix later' and vanished.";
 
 // Guard: the entry must be one line of 1-160 characters, not only white space.
-if (STATUS.length < 1 || STATUS.length > 160 || STATUS.trim().length === 0) {
-  throw new Error(`entry must be 1-160 characters, got ${STATUS.length}`);
+if (STANDUP_STATUS.length < 1 || STANDUP_STATUS.length > 160 || STANDUP_STATUS.trim().length === 0) {
+  throw new Error(`entry must be 1-160 characters, got ${STANDUP_STATUS.length}`);
 }
 
 const dest = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
@@ -38,12 +41,12 @@ const dest = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 // In the grader /output is a mount point: create it when it is missing,
 // never remove it and never empty it wholesale.
 mkdirSync(dest, { recursive: true });
-writeFileSync(`${dest}/entry.txt`, STATUS, "utf8");
+writeFileSync(`${dest}/entry.txt`, STANDUP_STATUS, "utf8");
 
 // Read-back verification: the file on disk must be byte-identical to the line.
 const written = readFileSync(`${dest}/entry.txt`, "utf8");
-if (written !== STATUS) {
+if (written !== STANDUP_STATUS) {
   throw new Error("entry.txt does not match the entry line");
 }
 
-console.log(`wrote ${dest}/entry.txt (${STATUS.length} characters)`);
+console.log(`wrote ${dest}/entry.txt (${STANDUP_STATUS.length} characters)`);
